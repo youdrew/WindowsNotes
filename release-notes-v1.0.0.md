@@ -11,6 +11,11 @@ WindowNotes 首个正式版。
 - 自动保存,重启后自动重新附着;热键 Ctrl+Alt+N 贴便签、Ctrl+Alt+M 总览
 - 零依赖单 exe(.NET Framework 4.8,Windows 10/11 自带),约 35MB 常驻内存
 
-**使用**:下载 `WindowNotes.exe` 双击运行,托盘出现黄色便签图标即可。详见 [README](https://github.com/youdrew/WindowsNotes#readme)。
+**下载**(二选一)
+
+- `WindowNotes-Setup.exe` — 安装版:一键装好、开始菜单/桌面快捷方式、可选开机自启,能在"添加/删除程序"里卸载。
+- `WindowNotes.exe` — 便携版:单文件双击即用,数据随 exe 走。
+
+程序未做代码签名,首次运行 SmartScreen 可能提示,点"更多信息 → 仍要运行"即可。详见 [README](https://github.com/youdrew/WindowsNotes#readme)。
 
 > 🤖 100% vibe coding(Claude Code)实现。

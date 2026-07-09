@@ -10,7 +10,9 @@
 |---|---|
 | ![编辑模式](docs/screenshot-edit.png) | ![Markdown 渲染](docs/screenshot-markdown.png) |
 
-单文件 C# 程序,用 Windows 自带的 .NET Framework 编译,**零依赖、无需安装**,常驻内存约 35–40MB。
+单文件 C# 程序,用 Windows 自带的 .NET Framework 编译,**零依赖**,常驻内存约 35–40MB。提供**安装版**(一键装好、开始菜单/桌面快捷方式、可在"添加/删除程序"卸载)和**便携版**(单 exe 双击即用)两种。
+
+![安装界面](docs/screenshot-installer.png)
 
 ## 功能
 
@@ -22,12 +24,27 @@
 - **AI 可读写**:Claude Code / Codex 可通过 CLI 读到、更新自己窗口上的便签
 - **轻量常驻**:托盘运行、全局热键、开机自启开关
 
-## 下载与构建
+## 下载与安装
 
-- 直接下载:[Releases](https://github.com/youdrew/WindowsNotes/releases) 页面下载 `WindowNotes.exe`,双击运行即可(托盘出现黄色便签图标)。
-- 自己构建:克隆仓库后双击 `build.cmd`(使用 Windows 自带的 .NET Framework 4.x 编译器,无需安装任何东西)。
+到 [Releases](https://github.com/youdrew/WindowsNotes/releases) 页面下载,二选一:
 
-重复启动不会多开:第二次启动会唤起"便签总览"面板。
+- **安装版(推荐)**:下载 `WindowNotes-Setup.exe` 双击运行 → 选好选项点"安装"。会装到 `%LocalAppData%\Programs\WindowNotes`(无需管理员),创建开始菜单/桌面快捷方式,可选开机自启;以后在"设置 → 应用 → 已安装的应用"里能正常卸载。便签数据存于 `%AppData%\WindowNotes`,卸载时可选保留或删除。
+- **便携版**:下载 `WindowNotes.exe`,双击即用,数据存在 exe 旁的 `data\` 文件夹,随身携带、免安装。
+
+托盘出现黄色便签图标即表示已运行。重复启动不会多开:第二次启动会唤起"便签总览"面板。
+
+> ⚠️ 因为程序未做代码签名,首次运行时 Windows SmartScreen 可能提示"已保护你的电脑",点**更多信息 → 仍要运行**即可;若启用了 Smart App Control,可能需要在下载后右键属性里勾选"解除锁定"。
+
+### 自己构建
+
+克隆仓库后:
+
+```
+build.cmd         生成便携版 WindowNotes.exe
+build-setup.cmd   生成安装版 WindowNotes-Setup.exe(内嵌主程序)
+```
+
+用的是 Windows 自带的 .NET Framework 4.x 编译器,无需安装任何 SDK。
 
 ## 使用
 
@@ -122,10 +139,14 @@ WindowNotes.exe --cmd quit                       退出常驻实例
 ## 自动化测试
 
 ```
-powershell -ExecutionPolicy Bypass -File test\smoke.ps1
+powershell -ExecutionPolicy Bypass -File test\smoke.ps1           行为测试(18 项)
+powershell -ExecutionPolicy Bypass -File test\installer-test.ps1  安装器测试(20 项)
 ```
 
-18 项端到端断言:附着、跟随移动、编辑+持久化(含中文)、CLI 读写往返、最小化隐藏/还原、遮挡自动隐藏/移开重现、重启后自动重新附着并恢复内容。运行时会短暂弹出两个测试窗口。
+- `smoke.ps1`:附着、跟随移动、编辑+持久化(含中文)、CLI 读写往返、最小化隐藏/还原、遮挡自动隐藏/移开重现、重启后自动重新附着并恢复内容。运行时会短暂弹出两个测试窗口。
+- `installer-test.ps1`:静默安装 → 校验文件/快捷方式/注册表卸载项/开机自启/数据落到 %AppData% → 静默卸载 → 校验全部清理干净。安装到临时目录,测完自动还原。
+
+> 若机器启用了 Smart App Control / WDAC,`smoke.ps1` 里临时编译的测试目标程序可能被系统拦截,脚本会自动识别并优雅跳过(不影响 WindowNotes 本身)。
 
 ## 已知限制
 
@@ -133,6 +154,7 @@ powershell -ExecutionPolicy Bypass -File test\smoke.ps1
 - **重启后的自动匹配是启发式的**:同程序多窗口、标题和位置都变过时可能配错,手动重新附着即可
 - **AI 宿主窗口识别**:Windows Terminal 默认所有窗口共用一个进程,识别依赖"活动标签页标题 == 控制台标题";极端情况(本会话不是其窗口的活动标签)可能选错,可用 `--cmd resolve` 检查、或退回 `--cmd gettext <hwnd>` 显式指定
 - Markdown 为轻量实现,不支持表格/图片/任务列表
+- **未做代码签名**:首次运行可能被 SmartScreen / Smart App Control 拦一下(点"仍要运行"或右键属性"解除锁定");这是无签名软件的通病,与功能无关
 
 ## License
 

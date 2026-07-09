@@ -63,10 +63,26 @@ function Wait-For([scriptblock]$probe, [int]$timeoutMs) {
     return $null
 }
 
-# --- 0. build TestTarget, clean previous runs ---
+# --- 0. build TestTarget (reuse if present so an already-approved binary keeps its reputation), clean previous runs ---
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-& $csc /nologo /t:winexe /codepage:65001 /out:$tt /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll $ttSrc | Out-Null
+if (-not (Test-Path $tt)) {
+    & $csc /nologo /t:winexe /codepage:65001 /out:$tt /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll $ttSrc | Out-Null
+}
 Check "build TestTarget" (Test-Path $tt) ""
+
+# Some machines run Smart App Control / WDAC which blocks launching freshly-built unsigned exes.
+# That blocks our *test helper* (not the product). Detect it up front and skip gracefully.
+try {
+    $probe = Start-Process -FilePath $tt -ArgumentList "WN_PROBE", 0, 0, 200, 150 -PassThru -ErrorAction Stop
+    Start-Sleep -Milliseconds 300
+    try { Stop-Process -Id $probe.Id -Force -ErrorAction SilentlyContinue } catch {}
+} catch {
+    Write-Output ""
+    Write-Output "SKIP: TestTarget.exe was blocked by an Application Control policy (Smart App Control/WDAC)."
+    Write-Output "      This blocks the test helper, not WindowNotes itself. Approve TestTarget.exe or run"
+    Write-Output "      on a machine without that policy to exercise the full behavioral suite."
+    exit 0
+}
 
 try { Get-Process WindowNotes -ErrorAction Stop | Stop-Process -Force } catch {}
 try { Get-Process TestTarget -ErrorAction Stop | Stop-Process -Force } catch {}

@@ -177,6 +177,15 @@ namespace WindowNotes
         public static void Init()
         {
             string exeDir = AppDomain.CurrentDomain.BaseDirectory;
+            string appData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WindowNotes");
+            // 安装版(安装器会在 exe 旁放 .installed 标记):数据固定存 %AppData%,
+            // 这样卸载能干净清理安装目录,也不要求安装目录可写。
+            if (File.Exists(Path.Combine(exeDir, ".installed")))
+            {
+                try { Directory.CreateDirectory(appData); DataDir = appData; return; }
+                catch { }
+            }
+            // 便携版:便签存在 exe 旁边;不可写时回退到 %AppData%
             string dir = Path.Combine(exeDir, "data");
             try
             {
@@ -188,7 +197,7 @@ namespace WindowNotes
             }
             catch
             {
-                DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WindowNotes");
+                DataDir = appData;
                 Directory.CreateDirectory(DataDir);
             }
         }
