@@ -1,0 +1,6 @@
+WindowNotes.exe
+test/TestTarget.exe
+data/
+*.log
+*.bad
+*.tmp
