@@ -34,7 +34,12 @@ if ($token.Length -eq 0) { Write-Error "no GitHub credential found (push once fr
 $headers = @{ Authorization = "token $token"; Accept = "application/vnd.github+json"; "User-Agent" = "WindowNotes-release" }
 
 $notes = "See README for details."
-if ($NotesFile -ne "" -and (Test-Path $NotesFile)) { $notes = Get-Content $NotesFile -Raw -Encoding UTF8 }
+if ($NotesFile -ne "" -and (Test-Path $NotesFile)) {
+    # [string] cast strips the PSObject note-properties Get-Content attaches,
+    # otherwise ConvertTo-Json serializes them and GitHub rejects body as an object (422).
+    $raw = Get-Content -LiteralPath $NotesFile -Raw -Encoding UTF8
+    if ($raw) { $notes = [string]$raw }
+}
 
 # reuse an existing release for this tag if present, else create it
 $rel = $null
